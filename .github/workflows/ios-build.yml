@@ -1,11 +1,11 @@
 
-name: Prepare Brave iOS Build
+name: Build Brave iOS
 
 on:
   workflow_dispatch:
 
 jobs:
-  prepare:
+  build:
     runs-on: macos-15
 
     steps:
@@ -16,9 +16,8 @@ jobs:
           ref: v1.62.1
           path: brave-ios
 
-      - name: Check project files
+      - name: Show bootstrap instructions
         run: |
           cd brave-ios
-          ls -la
-          ls -la App
-          find . -maxdepth 3 -name "Podfile" -o -name "*.xcworkspace" -o -name "*.xcodeproj"
+          chmod +x bootstrap.sh
+          ./bootstrap.sh --help || true
