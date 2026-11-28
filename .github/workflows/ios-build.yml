@@ -1,6 +1,32 @@
-      - name: Build Brave IPA
+name: Build Brave iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout Brave iOS
+        uses: actions/checkout@v4
+        with:
+          repository: brave/brave-ios
+          ref: v1.62.1
+          path: brave-ios
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Bootstrap
         run: |
           cd brave-ios
+          chmod +x bootstrap.sh
+          ./bootstrap.sh
+
+      - name: Build Brave
+        run: |
+          cd brave-ios
+          set -o pipefail
           xcodebuild \
             -project App/Client.xcodeproj \
             -scheme Brave \
@@ -11,7 +37,9 @@
             CODE_SIGNING_ALLOWED=NO \
             build
 
-          mkdir -p IPA
+      - name: Create IPA
+        run: |
+          cd brave-ios
           mkdir -p IPA/Payload
           cp -R build/Build/Products/Debug-iphoneos/Client.app IPA/Payload/
           cd IPA
