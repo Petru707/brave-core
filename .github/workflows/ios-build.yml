@@ -1,11 +1,11 @@
 
-name: Check Brave iOS 15 Compatibility
+name: Prepare Brave iOS Build
 
 on:
   workflow_dispatch:
 
 jobs:
-  check:
+  prepare:
     runs-on: macos-15
 
     steps:
@@ -16,9 +16,9 @@ jobs:
           ref: v1.62.1
           path: brave-ios
 
-      - name: Check deployment targets
+      - name: Check project files
         run: |
           cd brave-ios
-          grep -R "IPHONEOS_DEPLOYMENT_TARGET" . \
-            --include="*.pbxproj" \
-            --include="*.xcconfig" || true
+          ls -la
+          ls -la App
+          find . -maxdepth 3 -name "Podfile" -o -name "*.xcworkspace" -o -name "*.xcodeproj"
