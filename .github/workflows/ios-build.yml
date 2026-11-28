@@ -18,7 +18,4 @@ jobs:
 
       - name: Check deployment targets
         run: |
-          cd brave-ios
-          grep -R "IPHONEOS_DEPLOYMENT_TARGET" . \
-            --include="*.pbxproj" \
-            --include="*.xcconfig" || true
+          git ls-remote --tags https://github.com/brave/brave-ios.git
