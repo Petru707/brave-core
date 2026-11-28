@@ -18,8 +18,13 @@ jobs:
       - name: Install SwiftLint
         run: brew install swiftlint
 
-      - name: Run bootstrap
+      - name: Bootstrap
         run: |
           cd brave-ios
           chmod +x bootstrap.sh
           ./bootstrap.sh
+
+      - name: Show build configuration
+        run: |
+          cd brave-ios
+          xcodebuild -list -project App/Client.xcodeproj
