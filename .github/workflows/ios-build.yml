@@ -1,0 +1,28 @@
+
+name: Brave iOS Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Check available storage
+        run: df -h /
+
+      - name: Report build environment
+        run: |
+          echo "Runner is ready"
+          echo "Repository: $GITHUB_REPOSITORY"
