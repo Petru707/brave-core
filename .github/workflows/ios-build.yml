@@ -1,11 +1,17 @@
-name: Build Brave iOS
+
+name: Build Brave IPA
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 90
+
     steps:
       - name: Checkout Brave iOS
         uses: actions/checkout@v4
@@ -14,20 +20,36 @@ jobs:
           ref: v1.62.1
           path: brave-ios
 
+      - name: Select Xcode 16.4
+        run: |
+          if [ ! -d "/Applications/Xcode_16.4.app" ]; then
+            echo "Xcode 16.4 not found"
+            ls -d /Applications/Xcode*.app
+            exit 1
+          fi
+          sudo xcode-select --switch /Applications/Xcode_16.4.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 16.20.2
+
       - name: Install SwiftLint
         run: brew install swiftlint
 
-      - name: Bootstrap
+      - name: Bootstrap dependencies
         run: |
           cd brave-ios
-          chmod +x bootstrap.sh
-          ./bootstrap.sh
+          sh ./bootstrap.sh --ci
 
-      - name: Build Brave
+      - name: Build and package IPA
+        shell: bash
         run: |
+          set -euo pipefail
           cd brave-ios
-          set -o pipefail
-          xcodebuild \
+
+          if xcodebuild \
             -project App/Client.xcodeproj \
             -scheme Brave \
             -configuration Debug \
@@ -35,18 +57,56 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            build
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log; then
+            echo "Build completed."
+          else
+            STATUS=$?
+            echo "Xcode build failed. Relevant log lines:"
+            grep -nE 'error:|BUILD FAILED' build.log | tail -60 || true
+            exit "$STATUS"
+          fi
 
-      - name: Create IPA
-        run: |
-          cd brave-ios
+          PRODUCT_DIR="build/Build/Products/Debug-iphoneos"
+
+          if [ ! -d "$PRODUCT_DIR" ]; then
+            echo "Build products directory missing."
+            exit 1
+          fi
+
+          APP_PATH="$(find "$PRODUCT_DIR" -maxdepth 1 -type d -name '*.app' -print -quit)"
+
+          if [ -z "$APP_PATH" ]; then
+            echo "Brave app not found."
+            find "$PRODUCT_DIR" -maxdepth 2 -print
+            exit 1
+          fi
+
+          APP_NAME="$(basename "$APP_PATH")"
           mkdir -p IPA/Payload
-          cp -R build/Build/Products/Debug-iphoneos/Client.app IPA/Payload/
+          ditto "$APP_PATH" "IPA/Payload/$APP_NAME"
+
           cd IPA
-          zip -r Brave.ipa Payload
+          zip -qry Brave.ipa Payload
+          unzip -t Brave.ipa
+
+          echo "IPA created successfully."
+          /usr/libexec/PlistBuddy \
+            -c 'Print :CFBundleIdentifier' \
+            "Payload/$APP_NAME/Info.plist"
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: Brave-IPA
           path: brave-ios/IPA/Brave.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload build log if failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brave-Build-Log
+          path: brave-ios/build.log
+          if-no-files-found: warn
