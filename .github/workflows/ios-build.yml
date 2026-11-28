@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: brave/brave-ios
-          ref: 1.62.1
+          ref: 1de4838
           path: brave-ios
 
       - name: Check deployment targets
