@@ -1,28 +1,24 @@
 
-name: Brave iOS Build
+name: Check Brave iOS 15 Compatibility
 
 on:
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: macos-26
+  check:
+    runs-on: macos-15
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Brave 1.62.1
         uses: actions/checkout@v4
         with:
-          submodules: recursive
+          repository: brave/brave-ios
+          ref: 1.62.1
+          path: brave-ios
 
-      - name: Check Xcode
+      - name: Check deployment targets
         run: |
-          xcodebuild -version
-          xcode-select -p
-
-      - name: Check available storage
-        run: df -h /
-
-      - name: Report build environment
-        run: |
-          echo "Runner is ready"
-          echo "Repository: $GITHUB_REPOSITORY"
+          cd brave-ios
+          grep -R "IPHONEOS_DEPLOYMENT_TARGET" . \
+            --include="*.pbxproj" \
+            --include="*.xcconfig" || true
