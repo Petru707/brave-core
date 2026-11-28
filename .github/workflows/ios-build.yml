@@ -1,4 +1,3 @@
-
 name: Build Brave iOS
 
 on:
@@ -16,8 +15,11 @@ jobs:
           ref: v1.62.1
           path: brave-ios
 
-      - name: Show bootstrap instructions
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Run bootstrap
         run: |
           cd brave-ios
           chmod +x bootstrap.sh
-          ./bootstrap.sh --help || true
+          ./bootstrap.sh
