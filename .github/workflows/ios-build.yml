@@ -43,6 +43,7 @@ jobs:
           cd brave-ios
           sh ./bootstrap.sh --ci
 
+
       - name: Fix Brave tab property conflict
         shell: bash
         run: |
@@ -53,25 +54,21 @@ jobs:
           source = path.read_text()
 
           replacements = [
-              ("  let rewardsTab: Tab\n", "  let rewardsTab: Tab\n", 1),
-              ("if let url = tab.url", "if let url = rewardsTab.url", 1),
-              ("tab.isPrivate", "rewardsTab.isPrivate", 1),
-              ("self.tab = tab", "self.rewardsTab = tab", 1),
-              ("self.tab.url", "self.rewardsTab.url", 1),
-              ("self.tab.rewardsId", "self.rewardsTab.rewardsId", 2),
-              ("tab.url?.baseDomain", "rewardsTab.url?.baseDomain", 1),
+              ("  let tab: Tab\n", "  let rewardsTab: Tab\n", 1),
+              ("self.tab", "self.rewardsTab", 4),
+              ("tab.", "rewardsTab.", 3),
           ]
 
           for old, new, expected in replacements:
               count = source.count(old)
               if count != expected:
                   raise SystemExit(
-                      f"Patch failed: expected {expected} occurrences, found {count}: {old}"
+                      f"Patch failed: expected {expected}, found {count}: {old}"
                   )
               source = source.replace(old, new)
 
           path.write_text(source)
-          print("BraveRewardsViewController.swift patched successfully.")
+          print("Patch applied successfully.")
           PY
 
       - name: Build and package IPA
