@@ -9,6 +9,16 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Find Brave iOS tags
+      - name: Checkout Brave iOS
+        uses: actions/checkout@v4
+        with:
+          repository: brave/brave-ios
+          ref: v1.62.1
+          path: brave-ios
+
+      - name: Check deployment targets
         run: |
-          git ls-remote --tags https://github.com/brave/brave-ios.git | grep -E '1\.62|1\.63' || true
+          cd brave-ios
+          grep -R "IPHONEOS_DEPLOYMENT_TARGET" . \
+            --include="*.pbxproj" \
+            --include="*.xcconfig" || true
