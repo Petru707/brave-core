@@ -9,13 +9,6 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Checkout Brave 1.62.1
-        uses: actions/checkout@v4
-        with:
-          repository: brave/brave-ios
-          ref: 1de4838
-          path: brave-ios
-
-      - name: Check deployment targets
+      - name: Find Brave iOS tags
         run: |
-          git ls-remote --tags https://github.com/brave/brave-ios.git
+          git ls-remote --tags https://github.com/brave/brave-ios.git | grep -E '1\.62|1\.63' || true
