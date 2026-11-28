@@ -12,9 +12,10 @@
             build
 
           mkdir -p IPA
-          xcrun -sdk iphoneos PackageApplication \
-            build/Build/Products/Debug-iphoneos/Client.app \
-            -o IPA/Brave.ipa
+          mkdir -p IPA/Payload
+          cp -R build/Build/Products/Debug-iphoneos/Client.app IPA/Payload/
+          cd IPA
+          zip -r Brave.ipa Payload
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
