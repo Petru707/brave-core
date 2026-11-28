@@ -53,7 +53,7 @@ jobs:
           source = path.read_text()
 
           replacements = [
-              ("  let tab: Tab\n", "  let rewardsTab: Tab\n", 1),
+              ("  let rewardsTab: Tab\n", "  let rewardsTab: Tab\n", 1),
               ("if let url = tab.url", "if let url = rewardsTab.url", 1),
               ("tab.isPrivate", "rewardsTab.isPrivate", 1),
               ("self.tab = tab", "self.rewardsTab = tab", 1),
