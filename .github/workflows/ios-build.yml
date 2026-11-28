@@ -1,3 +1,29 @@
+name: Build Brave iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout Brave iOS
+        uses: actions/checkout@v4
+        with:
+          repository: brave/brave-ios
+          ref: v1.62.1
+          path: brave-ios
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Bootstrap
+        run: |
+          cd brave-ios
+          chmod +x bootstrap.sh
+          ./bootstrap.sh
+
       - name: Build Brave
         continue-on-error: true
         run: |
@@ -16,4 +42,4 @@
       - name: Show errors
         if: always()
         run: |
-          grep -n -i -E 'error:|fatal error:|BUILD FAILED' brave-ios/build.log | head -30
+          grep -n -i -E 'error:|fatal error:|BUILD FAILED' brave-ios/build.log | head -30 || true
