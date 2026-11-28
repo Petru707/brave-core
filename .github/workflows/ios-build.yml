@@ -1,3 +1,4 @@
+
 name: Build Brave iOS
 
 on:
@@ -24,7 +25,15 @@ jobs:
           chmod +x bootstrap.sh
           ./bootstrap.sh
 
-      - name: Show build configuration
+      - name: Build Brave
         run: |
           cd brave-ios
-          xcodebuild -list -project App/Client.xcodeproj
+          xcodebuild \
+            -project App/Client.xcodeproj \
+            -scheme Brave \
+            -configuration Debug \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
